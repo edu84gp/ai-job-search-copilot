@@ -18,12 +18,6 @@
         "."
       ]
     },
-    "memory": {
-      "command": "node",
-      "args": [
-        "scripts/memory-mcp.mjs"
-      ]
-    },
     "fetch": {
       "command": "uvx",
       "args": [

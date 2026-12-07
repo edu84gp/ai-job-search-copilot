@@ -2,6 +2,12 @@
 
 Cada decisión se anota con fecha, decisión tomada, motivo y alternativas descartadas.
 
+## 2026-12-07 - Memoria central con nexus-memory
+
+- Decisión: sustituir el Memory MCP local por el servidor `nexus-memory` con scope `project:ai-job-search-copilot`; `docs/memoria/estado-actual.md` y `docs/memoria/decisiones.md` quedan como archivo histórico en Git, y el grafo `docs/memoria/memoria.local.json` como archivo histórico local excluido de Git. Los tres dejan de ser la fuente de verdad.
+- Motivo: una única memoria atómica central, con búsqueda híbrida, aislamiento por proyecto y sin mantener un grafo local duplicado.
+- Descartado: mantener dos memorias activas o volcar el grafo completo sin curación.
+
 ## 2026-11-04 - LinkedIn: experiencia real, una entrada por vínculo y Gráfica fuera
 
 - Decisión: publicar seis entradas de experiencia con las fechas de la vida laboral: VIÑA MAGNA SL, con «en Vinoteca CopaBoca» en la descripción (ago. 2025 – jul. 2026); Cerealto, con el contrato a través de Randstad ETT en la descripción (sept. 2022 – jul. 2025); Transportes y Mudanzas Buj, S.L. (mar. 2021 – ago. 2022); Logística de Transportes Raptor, S.L.U. (oct. 2020 – ene. 2021); Almacén de Recambios Paher, S.A. como prácticas no remuneradas (2022, mes sin determinar); e Hípica Paraíso como una sola entrada (sept. 1998 – oct. 2020). Eliminar Gráfica Impresiones de LinkedIn y del CV.

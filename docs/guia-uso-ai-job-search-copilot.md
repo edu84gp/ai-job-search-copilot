@@ -57,7 +57,7 @@ Un skill es una instrucción reutilizable, con sus scripts y referencias, que el
 | --- | --- | --- |
 | `github` | Consulta repositorios, ramas, issues y pull requests | `GITHUB_PERSONAL_ACCESS_TOKEN` |
 | `filesystem` | Lectura y listado dentro del repositorio | Ninguno |
-| `memory` | Grafo de entidades, observaciones y relaciones entre sesiones | `scripts/memory-mcp.mjs` |
+| `nexus-memory` | Memoria central atómica con búsqueda híbrida entre sesiones | PostgreSQL y el scope `project:ai-job-search-copilot` |
 | `fetch` | Descarga una URL y la convierte en Markdown o texto | `uv` con `uvx` |
 | `context7` | Documentación oficial y versionada de librerías | `CONTEXT7_API_KEY` si se usa |
 | `microsoft-learn` | Documentación de Microsoft, Azure y API de LinkedIn | Ninguno |
@@ -132,7 +132,7 @@ setx GITHUB_PERSONAL_ACCESS_TOKEN "tu_token"
 setx CONTEXT7_API_KEY "tu_clave"
 ```
 
-`GITHUB_PERSONAL_ACCESS_TOKEN` necesita los scopes `repo`, `project`, `workflow`, `gist` y `read:org`. `CONTEXT7_API_KEY` solo es necesaria si se usa el MCP `context7`. `MEMORY_FILE_PATH` no se define a mano: `scripts/memory-mcp.mjs` calcula la ruta absoluta del grafo. Después de `setx`, hay que abrir una terminal nueva para que la sesión herede las variables.
+`GITHUB_PERSONAL_ACCESS_TOKEN` necesita los scopes `repo`, `project`, `workflow`, `gist` y `read:org`. `CONTEXT7_API_KEY` solo es necesaria si se usa el MCP `context7`. `nexus-memory` no necesita variables: el scope vive en `opencode.json` y la conexión la resuelve el servidor central. Después de `setx`, hay que abrir una terminal nueva para que la sesión herede las variables.
 
 ### Cómo se habla al sistema
 
@@ -271,22 +271,23 @@ Reglas del pack:
 | Paso | Acción | Archivo |
 | --- | --- | --- |
 | 1 | Redactar el apunte con `tracker-doc` | `docs/apuntes/` |
-| 2 | Actualizar la foto, el siguiente paso y los bloqueos | `docs/memoria/estado-actual.md` |
-| 3 | Registrar la decisión con fecha, motivo y alternativa descartada | `docs/memoria/decisiones.md` |
-| 4 | Ampliar el grafo con `create_entities` o `add_observations` | Memory MCP |
+| 2 | Guardar hechos atómicos y decisiones con `memory_remember` | `nexus-memory` |
+| 3 | Actualizar la foto, el siguiente paso y los bloqueos | `docs/memoria/estado-actual.md` |
+| 4 | Registrar la decisión con fecha, motivo y alternativa descartada | `docs/memoria/decisiones.md` |
 | 5 | Añadir la entrada cronológica | `CHANGELOG-progreso.md` |
 | 6 | Marcar la fase, solo con confirmación | `PLAN.md` |
 
 | Archivo | Función | Se actualiza |
 | --- | --- | --- |
+| `nexus-memory` | Hechos atómicos, decisiones y búsqueda híbrida | Con `memory_remember` |
 | `docs/memoria/estado-actual.md` | Foto, fase, siguiente paso y bloqueos | Al cerrar un hito |
 | `docs/memoria/decisiones.md` | Decisión, motivo y alternativas | Al tomar una decisión |
-| `docs/memoria/memoria.local.json` | Grafo en formato JSON Lines | Con las herramientas del Memory MCP |
+| `docs/memoria/memoria.local.json` | Grafo histórico en JSON Lines; solo lectura | Nunca |
 | `CHANGELOG-progreso.md` | Cronología del avance | En cada cierre |
 
-La memoria es foto y motivo; el CHANGELOG es cronología. No se duplica el mismo contenido en ambos. `estado-actual.md` se mantiene corto: si crece, se resume y el detalle pasa al grafo.
+La memoria central es la fuente de verdad; `estado-actual.md` y `decisiones.md` dan la vista legible y el CHANGELOG es cronología. No se duplica el mismo contenido en varios sitios: se guarda el hecho atómico y un puntero al documento.
 
-`memoria.local.json` se escribe con un objeto JSON por línea. Si se edita a mano, hay que conservar ese formato: el servidor carga línea a línea e ignora las ilegibles. El archivo está excluido de git, así que su respaldo es manual.
+`memoria.local.json` es el grafo del antiguo Memory MCP local. Se conserva como archivo histórico local, excluido de Git; no se edita y no se usa para escribir memoria.
 
 ### Privacidad y límites
 
@@ -314,7 +315,7 @@ Regla de oro: si un dato no debe aparecer en GitHub, no debe aparecer en un prom
 | Síntoma | Causa | Solución |
 | --- | --- | --- |
 | Un script falla porque no encuentra `python` o `python3` | El intérprete no está en el PATH | Ejecutar con `uv run --no-project python`; el pack `li-*` ya lo hace |
-| El grafo de memoria aparece vacío o las escrituras fallan con `ENOENT` | Una ruta relativa se resuelve contra la caché de `npx` | Arrancar `memory` con `scripts/memory-mcp.mjs`; no fijar `MEMORY_FILE_PATH` a mano |
+| `nexus-memory` no responde o `memory_context` falla | El servidor central o PostgreSQL no están disponibles | Comprobar la red y `memory:health` en `nexus-sysadmin-mcp`; si no vuelve, continuar con Git y avisar |
 | `sqlite` cae con `MCP error -32000: Connection closed` | El SDK 2.x retiró `Server.list_resources` | Mantener `--with "mcp<2"` en el comando de `sqlite` |
 | `github` o `context7` no autentican aunque `.env` tenga las claves | OpenCode V2 no carga `.env` | Definir las variables en el sistema, abrir una terminal nueva y reiniciar la sesión |
 | `fetch` o `playwright` fallan contra `linkedin.com` | LinkedIn bloquea el acceso automatizado | No insistir; usar `microsoft-learn` o pegar el contenido |
@@ -375,7 +376,7 @@ El diagnóstico general empieza por `/mcps`; si el CLI funciona, `opencode mcp l
 - Publicar o automatizar acciones en LinkedIn.
 - Pegar tokens, correos o datos de terceros en un prompt o en un documento.
 - Versionar `cv/`, `docs/privado/`, `.env` o la base SQLite.
-- Editar `memoria.local.json` sin mantener el formato JSON Lines.
+- Escribir en el Memory MCP local o en `memoria.local.json`: está deshabilitado y ya no es la fuente de verdad.
 - Cerrar el día con avances sin ejecutar `/log-progress`.
 - Contradecir `docs/memoria/decisiones.md` sin haberlo leído.
 - Pedir la solución completa de un ejercicio como primera opción.

@@ -85,9 +85,9 @@ Requisitos: opencode, Node.js con `npx`, Python con `uv` y Git. Para las tareas 
 
    `GITHUB_PERSONAL_ACCESS_TOKEN` necesita los scopes `repo`, `project`, `workflow`, `gist` y `read:org`. `CONTEXT7_API_KEY` solo es necesario si usas el MCP context7. Abre una sesión nueva después de definirlas.
 
-3. No hace falta configurar rutas: `scripts/memory-mcp.mjs` resuelve la ruta absoluta de `docs/memoria/memoria.local.json` desde la raíz del clon y arranca el Memory MCP con `MEMORY_FILE_PATH`.
+3. La memoria vive en el servidor `nexus-memory` (PostgreSQL, scope `project:ai-job-search-copilot`). El grafo `docs/memoria/memoria.local.json` es archivo histórico y ya no se escribe.
 
-4. Abre opencode en la carpeta del repositorio. La base SQLite y el grafo de memoria se crean al primer uso y están excluidos de git.
+4. Abre opencode en la carpeta del repositorio. La base SQLite se crea al primer uso y está excluida de git.
 
 5. Comprueba que arrancan los 10 MCPs y que los 15 agentes están disponibles. La referencia técnica de cada servidor, permiso y agente está en [docs/referencia-agentes-mcps.md](docs/referencia-agentes-mcps.md).
 
@@ -201,9 +201,9 @@ Requirements: opencode, Node.js with `npx`, Python with `uv` and Git. For GitHub
 
    `GITHUB_PERSONAL_ACCESS_TOKEN` needs the `repo`, `project`, `workflow`, `gist` and `read:org` scopes. `CONTEXT7_API_KEY` is only required if you use the context7 MCP. Start a new session after defining them.
 
-3. No path configuration is needed: `scripts/memory-mcp.mjs` resolves the absolute path of `docs/memoria/memoria.local.json` from the clone root and starts the Memory MCP with `MEMORY_FILE_PATH`.
+3. Memory lives in the `nexus-memory` server (PostgreSQL, scope `project:ai-job-search-copilot`). The `docs/memoria/memoria.local.json` graph is historical and is no longer written.
 
-4. Open opencode in the repository folder. The SQLite database and the memory graph are created on first use and are excluded from git.
+4. Open opencode in the repository folder. The SQLite database is created on first use and is excluded from git.
 
 5. Check that the 10 MCPs start and the 15 agents are available. The technical reference for each server, permission and agent is in [docs/referencia-agentes-mcps.md](docs/referencia-agentes-mcps.md).
 

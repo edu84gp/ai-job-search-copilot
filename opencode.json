@@ -1,64 +1,106 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "github": {
-      "type": "local",
-      "command": ["npx", "-y", "@modelcontextprotocol/server-github"],
-      "enabled": true,
-      "environment": {
-        "GITHUB_PERSONAL_ACCESS_TOKEN": "{env:GITHUB_PERSONAL_ACCESS_TOKEN}"
-      }
-    },
-    "filesystem": {
-      "type": "local",
-      "command": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "."],
-      "enabled": true
-    },
-    "memory": {
-      "type": "local",
-      "command": ["node", "scripts/memory-mcp.mjs"],
-      "enabled": true
-    },
-    "fetch": {
-      "type": "local",
-      "command": ["uvx", "mcp-server-fetch"],
-      "enabled": true
-    },
-    "context7": {
-      "type": "remote",
-      "url": "https://mcp.context7.com/mcp",
-      "enabled": true,
-      "headers": {
-        "CONTEXT7_API_KEY": "{env:CONTEXT7_API_KEY}"
-      }
-    },
-    "microsoft-learn": {
-      "type": "remote",
-      "url": "https://learn.microsoft.com/api/mcp",
-      "enabled": true
-    },
-    "sequential-thinking": {
-      "type": "local",
-      "command": ["npx", "-y", "@modelcontextprotocol/server-sequential-thinking"],
-      "enabled": true
-    },
-    "playwright": {
-      "type": "local",
-      "command": ["npx", "-y", "@playwright/mcp"],
-      "enabled": true
-    },
-    "sqlite": {
-      "type": "local",
-      "command": ["uvx", "--with", "mcp<2", "mcp-server-sqlite", "--db-path", "docs/candidaturas/candidaturas.db"],
-      "enabled": true
-    },
-    "google-calendar": {
-      "type": "local",
-      "command": ["uvx", "--python", "3.12", "workspace-mcp", "--tools", "calendar", "tasks"],
-      "enabled": true,
-      "environment": {
-        "GOOGLE_OAUTH_CLIENT_ID": "{env:GOOGLE_OAUTH_CLIENT_ID}",
-        "GOOGLE_OAUTH_CLIENT_SECRET": "{env:GOOGLE_OAUTH_CLIENT_SECRET}"
+    "servers": {
+      "github": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@modelcontextprotocol/server-github"
+        ],
+        "environment": {
+          "GITHUB_PERSONAL_ACCESS_TOKEN": "{env:GITHUB_PERSONAL_ACCESS_TOKEN}"
+        }
+      },
+      "filesystem": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@modelcontextprotocol/server-filesystem",
+          "."
+        ]
+      },
+      "memory": {
+        "type": "local",
+        "command": [
+          "node",
+          "scripts/memory-mcp.mjs"
+        ],
+        "disabled": true
+      },
+      "fetch": {
+        "type": "local",
+        "command": [
+          "uvx",
+          "mcp-server-fetch"
+        ]
+      },
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp",
+        "headers": {
+          "CONTEXT7_API_KEY": "{env:CONTEXT7_API_KEY}"
+        }
+      },
+      "microsoft-learn": {
+        "type": "remote",
+        "url": "https://learn.microsoft.com/api/mcp"
+      },
+      "sequential-thinking": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@modelcontextprotocol/server-sequential-thinking"
+        ]
+      },
+      "playwright": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@playwright/mcp"
+        ]
+      },
+      "sqlite": {
+        "type": "local",
+        "command": [
+          "uvx",
+          "--with",
+          "mcp<2",
+          "mcp-server-sqlite",
+          "--db-path",
+          "docs/candidaturas/candidaturas.db"
+        ]
+      },
+      "google-calendar": {
+        "type": "local",
+        "command": [
+          "uvx",
+          "--python",
+          "3.12",
+          "workspace-mcp",
+          "--tools",
+          "calendar",
+          "tasks"
+        ],
+        "environment": {
+          "GOOGLE_OAUTH_CLIENT_ID": "{env:GOOGLE_OAUTH_CLIENT_ID}",
+          "GOOGLE_OAUTH_CLIENT_SECRET": "{env:GOOGLE_OAUTH_CLIENT_SECRET}"
+        }
+      },
+      "nexus-memory": {
+        "type": "local",
+        "command": [
+          "node",
+          "C:/Users/edu_g/nexus-sysadmin-mcp/dist/mcp-servers/memory/index.js"
+        ],
+        "protocol": "legacy",
+        "environment": {
+          "NEXUS_MEMORY_SCOPE": "project:ai-job-search-copilot"
+        }
       }
     }
   },

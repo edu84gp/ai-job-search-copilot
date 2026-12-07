@@ -675,7 +675,7 @@ Configuración canónica en `opencode.json` con formato `type local`, `command` 
 
 Los tools de un MCP se registran en opencode con el nombre del servidor como prefijo. Por eso los permisos por agente usan el patrón `servidor_*`, por ejemplo `github_*`, `context7_*` o `fetch_*`.
 
-Protección aplicada: `.gitignore` con entradas `.env` y `node_modules/`. Plantilla `.env.example` con valores vacíos para `GITHUB_PERSONAL_ACCESS_TOKEN`, `CONTEXT7_API_KEY`, `LINKEDIN_DMA_TOKEN`, `GOOGLE_OAUTH_CLIENT_ID` y `GOOGLE_OAUTH_CLIENT_SECRET`. `MEMORY_FILE_PATH` no vive en `.env`: lo calcula `scripts/memory-mcp.mjs`. OpenCode no carga `.env`, así que las claves deben existir en el entorno del sistema para llegar a los MCPs.
+Protección aplicada: `.gitignore` con entradas `.env` y `node_modules/`. Plantilla `.env.example` con valores vacíos para `GITHUB_PERSONAL_ACCESS_TOKEN`, `CONTEXT7_API_KEY`, `LINKEDIN_DMA_TOKEN`, `GOOGLE_OAUTH_CLIENT_ID` y `GOOGLE_OAUTH_CLIENT_SECRET`. El antiguo `MEMORY_FILE_PATH` ya no se usa: la memoria vive en `nexus-memory`. OpenCode no carga `.env`, así que las claves deben existir en el entorno del sistema para llegar a los MCPs.
 
 Política de acceso MCP: `context7_*`, `fetch_*`, `google-calendar_*`, `microsoft-learn_*`, `sequential-thinking_*`, `playwright_*` y `sqlite_*` están denegados a nivel global en `opencode.json` y habilitados solo en los agentes que los usan, mediante el bloque `permission` de cada agente. Al poner el permiso en `deny`, la herramienta queda deshabilitada y no consume contexto en el resto de agentes. Los agentes primarios `build` y `plan` también los tienen habilitados en `opencode.json` para poder invocarlos directamente sin delegar. El MCP sqlite además queda acotado a `application-tracker` y `job-search-strategist` por contener datos de candidaturas.
 
@@ -707,19 +707,19 @@ Permitir a cv-optimizer, interview-coach, tracker-doc, linkedin-optimizer, githu
 
 No requiere secreto. Está habilitado por defecto en `opencode.json`. Invocado automáticamente por los subagentes para leer y listar. Si se amplía la raíz fuera de `.`, actualizar `opencode.json` y documentar el motivo en este archivo.
 
-### 3. memory
+### 3. nexus-memory
 
 **Qué hace:**
 
-Opera con `@modelcontextprotocol/server-memory`. Almacena entidades, observaciones y relaciones entre sesiones. Desde la Fase 20 persiste en `docs/memoria/memoria.local.json` en lugar de la ruta por defecto dentro de la caché de npx. `opencode.json` y `.opencode/mcp.json` arrancan `scripts/memory-mcp.mjs`, un lanzador que calcula la ruta absoluta desde la raíz del repositorio y exporta `MEMORY_FILE_PATH` antes de iniciar el servidor. La ruta debe ser absoluta porque el servidor resuelve las relativas contra su propio directorio (la caché de npx); el lanzador evita depender de variables del sistema o de `.env`, que OpenCode no carga. El fichero se escribe en formato JSON Lines, con un registro JSON completo por línea (entidad o relación); al editarlo a mano hay que mantener ese formato porque el servidor lo carga línea a línea y cualquier línea ilegible se ignora conservándola en el siguiente guardado.
+Opera contra la memoria central de `nexus-sysadmin-mcp` en PostgreSQL con el scope `project:ai-job-search-copilot`. Expone `memory_context`, `memory_search`, `memory_remember`, `memory_update`, `memory_archive`, `memory_forget` y `memory_stats`. La búsqueda es híbrida (FTS + vectorial con `bge-m3`) y el aislamiento por proyecto lo impone el scope configurado en `opencode.json`.
 
 **Para qué sirve:**
 
-Mantener continuidad entre sesiones del taller: decisiones tomadas, estado de fases y preferencias del usuario. Complementa a los ficheros versionados `docs/memoria/estado-actual.md` y `docs/memoria/decisiones.md`, que dan la vista legible.
+Mantener continuidad entre sesiones del taller con hechos atómicos y decisiones, sin duplicar los documentos de Git. `docs/memoria/estado-actual.md` y `docs/memoria/decisiones.md` siguen siendo la vista legible; `docs/memoria/memoria.local.json` es el grafo histórico del antiguo Memory MCP local y ya no se escribe.
 
 **Cómo usar:**
 
-No requiere secreto ni variables de entorno del sistema: el lanzador fija `MEMORY_FILE_PATH` con la ruta absoluta del grafo. El agente primario lo utiliza para recordar contexto. Uso recomendado: guardar hito al completar cada fase con fecha, archivos creados y siguiente paso. Si el grafo crece, podar observaciones obsoletas para controlar el contexto. El fichero local está excluido de git por `.gitignore` con el patrón `docs/memoria/*.local.json`; para respaldarlo, copiarlo junto al resto de `docs/memoria/`.
+No requiere secreto: la conexión y el scope los resuelve el servidor. Al empezar una sesión, `memory_context`; antes de contradecir una decisión, `memory_search`; al cerrar un hito, `memory_remember` con hechos atómicos y punteros (`repo:archivo#sección`). No guardar secretos ni datos personales. Si el servidor no responde, continuar con Git y avisar; no inventar recuerdos.
 
 ### 4. fetch
 
@@ -979,13 +979,13 @@ El perfil de voz, el plan y el registro viven en `docs/privado/linkedin/`, exclu
 
 ### Memoria del proyecto
 
-La carpeta `docs/memoria/` contiene la vista versionada del proyecto:
+La fuente de verdad es la memoria central `nexus-memory` (PostgreSQL, scope `project:ai-job-search-copilot`). La carpeta `docs/memoria/` conserva la vista legible y el archivo histórico:
 
 - `estado-actual.md`: foto viva con la última actualización, la fase, el siguiente paso y los bloqueos.
 - `decisiones.md`: registro de decisiones con fecha, decisión, motivo y alternativas descartadas.
-- `memoria.local.json`: grafo del Memory MCP en formato JSON Lines, excluido de git.
+- `memoria.local.json`: grafo histórico del antiguo Memory MCP local, en formato JSON Lines y excluido de Git; solo lectura.
 
-El detalle de cada decisión también se refleja en el grafo del Memory MCP, que los agentes pueden consultar con read_graph o search_nodes.
+El detalle de cada decisión se guarda como hecho atómico con `memory_remember` y se recupera con `memory_search` o `memory_context`.
 
 ---
 
@@ -1048,9 +1048,9 @@ El repositorio es público en https://github.com/edu84gp/ai-job-search-copilot. 
 - Definiciones de agentes: `.opencode/agents/cv-optimizer.md`, `.opencode/agents/interview-coach.md`, `.opencode/agents/tracker-doc.md`, `.opencode/agents/linkedin-optimizer.md`, `.opencode/agents/github-portfolio-reviewer.md`, `.opencode/agents/ats-checker.md`, `.opencode/agents/cover-letter-drafter.md`, `.opencode/agents/application-tracker.md`, `.opencode/agents/behavioral-star-coach.md`, `.opencode/agents/job-search-strategist.md`, `.opencode/agents/live-coding-coach.md`, `.opencode/agents/networking-outreach.md`, `.opencode/agents/personal-brand-builder.md`, `.opencode/agents/salary-negotiator.md`, `.opencode/agents/course-exercise-solver.md`
 - Comandos: `.opencode/commands/cv-review.md`, `.opencode/commands/linkedin-review.md`, `.opencode/commands/interview-technical.md`, `.opencode/commands/interview-behavioral.md`, `.opencode/commands/interview-live-coding.md`, `.opencode/commands/log-progress.md`
 - Skills: `.opencode/skills/flujo-candidatura/SKILL.md`, `.opencode/skills/apunte-ejercicio/SKILL.md`, `.opencode/skills/memoria-sesion/SKILL.md`
-- Memoria: `docs/memoria/estado-actual.md`, `docs/memoria/decisiones.md` y `docs/memoria/memoria.local.json` fuera de git
+- Memoria: `nexus-memory` (scope `project:ai-job-search-copilot`); `docs/memoria/estado-actual.md` y `docs/memoria/decisiones.md` como vista legible; `docs/memoria/memoria.local.json` como archivo histórico local, excluido de Git
 - Directrices globales: `AGENTS.md`
-- MCPs: `opencode.json` canónico y `.opencode/mcp.json` legacy. Claves en `.env` no versionado y `.env.example` como plantilla: `GITHUB_PERSONAL_ACCESS_TOKEN` y `CONTEXT7_API_KEY`. La ruta del grafo la resuelve `scripts/memory-mcp.mjs`.
+- MCPs: `opencode.json` canónico (V2, `mcp.servers`) y `.opencode/mcp.json` legacy sin el servidor `memory`. Claves en `.env` no versionado y `.env.example` como plantilla: `GITHUB_PERSONAL_ACCESS_TOKEN` y `CONTEXT7_API_KEY`. La memoria la sirve `nexus-memory`.
 - Calidad: `.github/workflows/quality.yml`, `.markdownlint-cli2.jsonc` y `.lycheeignore`
 - Despliegue: `.github/workflows/deploy-pages.yml` en los repos pokedex_web y el-juego-de-la-vida
 - Visibilidad: repositorio en https://github.com/edu84gp/ai-job-search-copilot y Kanban en https://github.com/users/edu84gp/projects/3

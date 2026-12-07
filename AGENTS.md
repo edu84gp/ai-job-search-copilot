@@ -32,9 +32,12 @@ Operas como un tutor técnico experimentado en Desarrollo Web e Inteligencia Art
 
 ## Memoria del proyecto
 
-- Al iniciar una sesión de trabajo, lee `docs/memoria/estado-actual.md` para retomar el contexto y consulta `docs/memoria/decisiones.md` antes de contradecir decisiones previas.
-- Al cerrar un hito o tomar una decisión relevante, actualiza ambos ficheros y el grafo del Memory MCP.
-- El ciclo completo está en el skill memoria-sesion y el comando `/log-progress` lo integra.
+- Al empezar una sesión, llama a `memory_context` para cargar el contexto de `project:ai-job-search-copilot` y la memoria global.
+- Antes de decidir algo que pueda contradecir el pasado, llama a `memory_search`.
+- Guarda hechos atómicos, decisiones y rutas con `memory_remember` en el scope `project:ai-job-search-copilot`.
+- Las decisiones transversales van a `global` solo con `confirmGlobal=true` e `importance >= 4`.
+- Nunca guardes secretos ni valores de credenciales: guarda la ruta donde viven.
+- `docs/memoria/estado-actual.md` y `docs/memoria/decisiones.md` quedan como documentación histórica en Git; no son la fuente de verdad.
 
 ## Referencias del repositorio
 

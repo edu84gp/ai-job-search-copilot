@@ -2,6 +2,12 @@
 
 Historial de fases del plan definido en `PLAN.md`.
 
+## 2026-12-07 - Memoria central con nexus-memory
+
+- Sustituido el Memory MCP local por `nexus-memory` (PostgreSQL) con el scope `project:ai-job-search-copilot`. `opencode.json` queda en V2 y el servidor `memory` deshabilitado; el espejo legacy `.opencode/mcp.json` ya no lista `memory`.
+- Importadas 111 entradas curadas (17 anclas de entidad, 32 observaciones estables, 57 ADR y 5 hechos de estado) con 37 relaciones; los 3 ADR de la memoria local quedan excluidos. Verificado en `nexus_sysadmin_test` y en producción con búsqueda híbrida, aislamiento por scope y 0 embeddings pendientes.
+- Actualizados `AGENTS.md`, la skill `memoria-sesion`, el comando `/log-progress` y la documentación de uso: `estado-actual.md` y `decisiones.md` siguen como vista legible; `memoria.local.json` es archivo histórico local.
+
 ## 2026-11-06 - Segundo título superior en el CV y post de presentación listo
 
 - Añadido a Formación el título de **Técnico Superior Deportivo en Equitación (2008)**, que solo estaba en el CV original. El CV queda con los dos grados superiores y sigue en una página; DOCX y PDF regenerados.
