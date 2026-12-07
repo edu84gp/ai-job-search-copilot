@@ -35,7 +35,8 @@
         "command": [
           "uvx",
           "mcp-server-fetch"
-        ]
+        ],
+        "protocol": "legacy"
       },
       "context7": {
         "type": "remote",
@@ -86,6 +87,7 @@
           "calendar",
           "tasks"
         ],
+        "protocol": "legacy",
         "environment": {
           "GOOGLE_OAUTH_CLIENT_ID": "{env:GOOGLE_OAUTH_CLIENT_ID}",
           "GOOGLE_OAUTH_CLIENT_SECRET": "{env:GOOGLE_OAUTH_CLIENT_SECRET}"
